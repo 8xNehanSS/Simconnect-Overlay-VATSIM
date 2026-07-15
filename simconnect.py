@@ -20,14 +20,30 @@ aq = AircraftRequests(sm, _time=100)
 # STARTUP CALLSIGN INPUT
 # -----------------------------
 
-VATSIM_CALLSIGN = input(
-    "Enter your VATSIM callsign: "
+USEVATSIM = input(
+    "Do you want to use VATSIM data? (y/n): "
+).strip().lower() == "y"
+
+promptText = "Enter your callsign: " if not USEVATSIM else "Enter your VATSIM callsign: "
+
+CALLSIGN = input(
+    promptText
 ).strip().upper()
 
+LOCAL_FROM = ""
+LOCAL_TO = ""
+LOCAL_ROUTE = ""
+
+if not USEVATSIM:
+    LOCAL_FROM = input("Enter departure airport: ").strip().upper()
+    LOCAL_TO = input("Enter destination airport: ").strip().upper()
+    LOCAL_ROUTE = input("Enter route: ").strip().upper()
+
+logText = "Using VATSIM data" if USEVATSIM else "Using local data"
 
 print(
-    "Using VATSIM callsign:",
-    VATSIM_CALLSIGN
+    logText + ":",
+    CALLSIGN
 )
 
 
@@ -108,7 +124,7 @@ def get_vatsim():
             if pilot.get(
                 "callsign",
                 ""
-            ).upper() == VATSIM_CALLSIGN:
+            ).upper() == CALLSIGN:
 
 
                 fp = pilot.get(
@@ -124,11 +140,11 @@ def get_vatsim():
                     "data": {
 
                         "callsign":
-                            VATSIM_CALLSIGN,
+                            CALLSIGN,
 
 
                         "flight_number":
-                            VATSIM_CALLSIGN,
+                            CALLSIGN,
 
 
                         "from":
@@ -164,7 +180,7 @@ def get_vatsim():
 
         print(
             "VATSIM pilot not found:",
-            VATSIM_CALLSIGN
+            CALLSIGN
         )
 
 
@@ -191,8 +207,35 @@ def data():
 
     try:
 
+        resCallSign = ""
+        resFlightNumber = ""
+        resFrom = ""
+        resTo = ""
+        resRoute = ""
 
-        vatsim = get_vatsim()
+        if not USEVATSIM:
+            resCallSign = CALLSIGN
+            resFlightNumber = CALLSIGN
+            resFrom = LOCAL_FROM
+            resTo = LOCAL_TO
+            resRoute = LOCAL_ROUTE
+        else:
+            vatsim = get_vatsim()
+            resCallSign = vatsim.get(
+                "callsign"
+            )
+            resFlightNumber = vatsim.get(
+                "flight_number"
+            )
+            resFrom = vatsim.get(
+                "from"
+            )
+            resTo = vatsim.get(
+                "to"
+            )
+            resRoute = vatsim.get(
+                "route"
+            )
 
 
 
@@ -202,33 +245,22 @@ def data():
             # VATSIM
 
             "callsign":
-                vatsim.get(
-                    "callsign"
-                ),
-
+                resCallSign,
 
             "flight_number":
-                vatsim.get(
-                    "flight_number"
-                ),
+                resFlightNumber,
 
 
             "from":
-                vatsim.get(
-                    "from"
-                ),
+                resFrom,
 
 
             "to":
-                vatsim.get(
-                    "to"
-                ),
+                resTo,
 
 
             "route":
-                vatsim.get(
-                    "route"
-                ),
+                resRoute,
 
 
 
@@ -248,7 +280,7 @@ def data():
             "altitude":
                 round(
                     aq.get(
-                        "PLANE_ALTITUDE"
+                        "INDICATED_ALTITUDE"
                     ),
                     0
                 ),
