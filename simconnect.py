@@ -1,3 +1,5 @@
+import math
+
 from flask import Flask, jsonify, render_template
 from SimConnect import *
 import requests
@@ -299,8 +301,7 @@ def data():
                 round(
                     aq.get(
                         "GROUND_VELOCITY"
-                    )
-                    * 1.94384,
+                    ),
                     0
                 ),
 
@@ -315,13 +316,7 @@ def data():
 
 
             "heading":
-                round(
-                    aq.get(
-                        "PLANE_HEADING_DEGREES_TRUE"
-                    )
-                    * 57.2958,
-                    0
-                )
+                 math.degrees(aq.get("PLANE_HEADING_DEGREES_MAGNETIC"))
 
         })
 
